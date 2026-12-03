@@ -6,6 +6,11 @@ plugins {
 
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file('key.properties')
+// Fallback: the fork's own signing key, committed so every CI build is signed
+// with the same key and updates install over previous versions.
+if (!keystorePropertiesFile.exists()) {
+    keystorePropertiesFile = rootProject.file('atbaplus-signing.properties')
+}
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
 }
