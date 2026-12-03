@@ -140,6 +140,21 @@ void showToast(
     );
 }
 
+/// Maps the app's fixed status hues (blue/green/amber/red/grey) onto the
+/// active theme's roles, so status colours follow the chosen theme and stay
+/// legible in both light and dark mode. Any other colour is returned as is.
+Color themedStatusColor(BuildContext context, Color color) {
+  final s = Theme.of(context).colorScheme;
+  return switch (color.toARGB32()) {
+    0xFF60A5FA || 0xFF93C5FD => s.primary,
+    0xFF34D399 => s.secondary,
+    0xFFFBBF24 => s.tertiary,
+    0xFFF87171 => s.error,
+    0xFF9CA3AF => s.onSurfaceVariant,
+    _ => color,
+  };
+}
+
 /// A rounded, softly bordered surface. The building block of the new UI.
 class SurfaceCard extends StatelessWidget {
   final Widget child;
@@ -183,10 +198,8 @@ class SurfaceCard extends StatelessWidget {
         gradient: gradient,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
-          color: highlighted
-              ? scheme.primary.withValues(alpha: 0.6)
-              : scheme.outlineVariant,
-          width: highlighted ? 1.4 : 1,
+          color: highlighted ? scheme.primary : scheme.outlineVariant,
+          width: highlighted ? 1.6 : 1.1,
         ),
       ),
       child: child,
@@ -216,6 +229,7 @@ class IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = themedStatusColor(context, this.color);
     return Container(
       width: size,
       height: size,
@@ -238,7 +252,9 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? Theme.of(context).colorScheme.onSurfaceVariant;
+    final c = color == null
+        ? Theme.of(context).colorScheme.onSurfaceVariant
+        : themedStatusColor(context, color!);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -272,6 +288,9 @@ class AnimatedProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color == null
+        ? null
+        : themedStatusColor(context, this.color!);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: value.clamp(0, 1)),
       duration: AppMotion.slow,

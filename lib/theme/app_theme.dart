@@ -80,6 +80,9 @@ class AppTheme {
     final outline = isDark
         ? Colors.white.withValues(alpha: 0.08)
         : Colors.black.withValues(alpha: 0.07);
+    // Frames around cards, nav bar and tabs: solid and dark so items stand
+    // out clearly from the background.
+    final frame = isDark ? Colors.black : const Color(0xFF16171C);
     final onSurface = isDark
         ? const Color(0xFFF2F3F5)
         : const Color(0xFF14151A);
@@ -97,7 +100,7 @@ class AppTheme {
       surfaceContainerHigh: surfaceHigh,
       surfaceContainerHighest: surfaceHigh,
       surfaceTint: Colors.transparent,
-      outlineVariant: outline,
+      outlineVariant: frame,
     );
 
     final family = fontFamily ?? systemFontFamily;
@@ -169,7 +172,7 @@ class AppTheme {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: BorderSide(color: outline),
+          side: BorderSide(color: frame),
         ),
         clipBehavior: Clip.antiAlias,
       ),
