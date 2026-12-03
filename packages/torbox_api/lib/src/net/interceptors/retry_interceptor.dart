@@ -49,7 +49,12 @@ class RetryInterceptor extends Interceptor {
       // Re-dispatches through the interceptor chain; a further failure
       // re-enters this handler with the incremented attempt count, so
       // retries terminate once [maxAttempts] is reached.
-      final response = await dio.fetch(err.requestOptions);
+      final options = err.requestOptions;
+      // A FormData body can only be sent once; clone it for the retry.
+      if (options.data is FormData) {
+        options.data = (options.data as FormData).clone();
+      }
+      final response = await dio.fetch(options);
       handler.resolve(response);
     } on DioException catch (e) {
       handler.next(e);
@@ -65,17 +70,16 @@ class RetryInterceptor extends Interceptor {
           err.type == DioExceptionType.receiveTimeout ||
           err.type == DioExceptionType.connectionError;
     }
-    return statusCode == 408 ||
-        statusCode == 429 ||
-        statusCode >= 500;
+    return statusCode == 408 || statusCode == 429 || statusCode >= 500;
   }
 
   Duration _computeDelay(int attempt, DioException err) {
     final jitter = 0.5 + _random.nextDouble(); // 0.5 – 1.5
     var delayMs = baseDelayMs * (1 << attempt) * jitter;
     // Honor the server's back-off request when present (seconds).
-    final retryAfterSecs =
-        int.tryParse(err.response?.headers.value('retry-after') ?? '');
+    final retryAfterSecs = int.tryParse(
+      err.response?.headers.value('retry-after') ?? '',
+    );
     if (retryAfterSecs != null) {
       delayMs = max(delayMs, retryAfterSecs * 1000.0);
     }

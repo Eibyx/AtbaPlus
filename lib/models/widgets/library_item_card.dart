@@ -142,6 +142,7 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = themedStatusColor(context, this.color);
     if (loading) {
       return Container(
         width: 40,

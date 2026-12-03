@@ -23,9 +23,11 @@ class WebDownloadsService {
     bool? asQueued,
     bool? addOnlyIfCached,
   }) async {
-    final response = await _client.post(
+    // The endpoint expects form data; a JSON body with null fields is
+    // rejected for many hosters.
+    final response = await _client.postMultipart(
       'api/webdl/createwebdownload',
-      body: {
+      fields: {
         'link': link,
         'password': password,
         'name': name,
